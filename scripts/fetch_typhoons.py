@@ -1,17 +1,20 @@
 """Build a snapshot from the Zhejiang Water Resources Department feed."""
 import json
 import re
+import subprocess
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
-from urllib.request import urlopen
 
 BASE = "https://typhoon.slt.zj.gov.cn"
 
 
 def get(path):
-    with urlopen(f"{BASE}/Api/{path}", timeout=25) as response:
-        return json.load(response)
+    response = subprocess.check_output([
+        "curl", "--fail", "--silent", "--show-error", "--max-time", "25",
+        f"{BASE}/Api/{path}",
+    ])
+    return json.loads(response)
 
 
 def point(item):
