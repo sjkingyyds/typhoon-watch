@@ -5,36 +5,36 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>台风观测站</title>
 <style>
-:root{color-scheme:light;--ink:#102c3c;--muted:#486474;--line:#cddde3;--sea:#0c3245;--paper:#f0f6f7;--white:#fff}
+:root{color-scheme:light;--ink:#192e32;--muted:#516369;--line:#d7dfdc;--paper:#f7f7f3;--water:#eaf2f0;--teal:#166571;--forecast:#84521f}
 *{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
-header{background:#09293b;color:white}.wrap{max-width:1200px;margin:auto;padding-inline:clamp(16px,4vw,48px)}
-.brand{min-height:64px;display:flex;align-items:center;gap:10px;font-weight:750;letter-spacing:.08em}.brand span{color:#7ee5e0;font-size:24px}
-.notice{background:#ffedbb;color:#493414;padding:10px 0;font-size:14px}.notice strong{margin-right:.7em}
-main{padding-block:26px 44px}h1,h2,h3,p,figure,dl,dd{margin:0}
-h1{font-size:clamp(30px,5vw,48px);letter-spacing:-.045em;line-height:1.2}h2{font-size:21px}
-.intro{margin-bottom:20px}.intro p,.sub,dt{color:var(--muted);font-size:14px}
-.grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:16px;align-items:start}.side{display:grid;gap:16px}
-.panel{border:1px solid var(--line);border-radius:12px;background:white;overflow:hidden}
-.pad{padding:18px}.head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
-.map{background:var(--sea);color:white}.map .sub{color:#a8cbd8}
-canvas{display:block;width:100%;aspect-ratio:640/465;background:#0a2b3d}
-.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;margin-top:8px;color:#e0eef2}
-.mark{display:inline-block;width:23px;border-top:3px solid #77e4df;vertical-align:middle;margin-right:7px}.mark.forecast{border-top:3px dashed #ffd17a}
-.timeline{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-button,select{font:inherit;min-height:44px;border-radius:7px}
-button{border:1px solid #628495;background:transparent;color:white;padding:4px 9px;cursor:pointer;font-size:14px}
-button[aria-pressed=true]{background:#a7efea;color:#102c3c;border-color:#a7efea}
-:focus-visible{outline:3px solid #08789e;outline-offset:3px}.map :focus-visible{outline-color:#ffd17a}
-#point-detail{margin-top:10px;min-height:3em;color:#e0eef2;font-size:14px}
-.storm{font-size:32px;font-weight:770;margin-top:5px;line-height:1.2}.metrics{display:grid;grid-template-columns:1fr 1fr;margin-top:12px;border-top:1px solid var(--line)}
-.metrics div{padding:11px 5px 1px 0}.metrics dd{font-size:17px;font-weight:720}.metrics small{display:block;color:var(--muted);font-weight:400}
-label{display:block;font-size:14px;margin-top:10px}select{width:100%;background:#f6fafb;color:var(--ink);border:1px solid #879faa;padding:5px 9px;margin-top:4px}
-[hidden]{display:none!important}.alert{margin-top:12px;padding:12px;border-left:4px solid var(--signal);background:var(--tint);border-radius:4px;color:var(--tone)}
-.alert h3{font-size:17px}.alert p{font-size:14px;margin-top:5px}.levels{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
-.level{font-size:12px;padding:2px 7px;border-radius:4px;color:#102c3c}.blue{background:#d9edff}.yellow{background:#fff0ac}.orange{background:#ffddbc}.red{background:#ffdde0}
-footer{margin-top:18px;color:var(--muted);font-size:13px}
-@media(max-width:760px){.grid{grid-template-columns:1fr}.side{grid-row:1}main{padding-block:20px 32px}}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{width:min(100% - 40px,1060px);margin-inline:auto}
+header{border-bottom:1px solid var(--line)}.brand{display:flex;align-items:center;gap:10px;min-height:60px;font-weight:750}.brand span{color:var(--teal);font-size:24px}
+.notice{background:#eef2ec;padding:9px 0;color:var(--muted);font-size:14px}a{color:var(--teal);text-underline-offset:.16em}
+main{padding-block:28px 44px}h1,h2,p,figure,dl,dd{margin:0}
+h1,h2,.metrics dd{font-family:"Songti SC","Noto Serif CJK SC",STSong,serif}
+h1{font-size:clamp(29px,5vw,42px);line-height:1.25}h2{font-size:clamp(23px,3vw,30px);line-height:1.35;margin-bottom:6px}
+.intro p,.sub,dt,footer{color:var(--muted);font-size:14px}
+.intro p{margin-top:6px}.sections{display:grid;gap:clamp(28px,5vw,55px);margin-top:30px}
+.section-label{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px;margin-bottom:10px}
+.section-label span{color:var(--teal);font-weight:750}.section-label::after{content:"";flex:1;border-top:1px solid var(--line)}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin-top:18px}
+.metrics div,.empty-state{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
+.metrics dd{font-size:clamp(19px,2.4vw,26px);font-weight:700;line-height:1.35;margin-top:4px;overflow-wrap:anywhere}
+.empty-state{margin-top:12px;color:var(--muted)}
+.map figure{margin-top:16px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--water)}
+canvas{display:block;width:100%;aspect-ratio:640/465}
+figcaption{padding:14px 16px;border-top:1px solid var(--line);background:#fff}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;color:var(--muted)}
+.mark{display:inline-block;width:23px;border-top:3px solid var(--teal);vertical-align:middle;margin-right:7px}
+.mark.forecast{border-top:3px dashed var(--forecast)}
+.timeline:not(:empty){margin-top:9px}#point-detail:not(:empty){margin-top:8px;font-size:14px}
+select{font:inherit;min-height:44px;max-width:100%;border:1px solid #839799;border-radius:7px;background:white;color:var(--ink);padding:5px 9px}
+label{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0;font-size:14px}
+:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+[hidden]{display:none!important}
+footer{margin-top:22px}
+@media(max-width:520px){.wrap{width:calc(100% - 28px)}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.metrics div{padding:11px}}
 </style>
 </head>
 <body>
@@ -42,32 +42,35 @@ footer{margin-top:18px;color:var(--muted);font-size:13px}
 <div class="notice"><div class="wrap">数据来源 <a href="https://typhoon.slt.zj.gov.cn/">浙江省台风路径实时发布系统</a>。地区预警请查看当地气象部门发布。</div></div>
 <main class="wrap">
 <div class="intro"><h1>台风实况与预警</h1><p id="sync" role="status">正在读取数据…</p></div>
-<div class="grid">
-<section class="panel map" aria-labelledby="map-title">
-<div class="pad head"><h2 id="map-title">台风路径示意图</h2><p class="sub">经纬度示意 · 无地理底图</p></div>
+<div class="sections">
+<section aria-labelledby="live-title">
+<p class="section-label" aria-hidden="true"><span>01</span> 实况</p>
+<h2 id="live-title">台风在何处，风力有多大</h2>
+<label for="storm-select" id="storm-choice" hidden>选择台风
+<select id="storm-select"></select></label>
+<p id="live-state" class="sub" role="status">正在读取数据…</p>
+<p id="empty-state" class="empty-state" hidden>有活动台风时，此处会显示台风中心位置、风力和移动信息。</p>
+<dl id="metrics" class="metrics" hidden></dl>
+</section>
+<section class="map" aria-labelledby="map-title">
+<p class="section-label" aria-hidden="true"><span>02</span> 路径</p>
+<h2 id="map-title">台风从哪里来，往哪里去</h2>
+<p class="sub">经纬度示意图。选择时间点可查看位置。</p>
 <figure>
 <canvas id="map" width="640" height="465" role="img" aria-label="台风路径图。下方时间选择框可查看各路径点坐标。"></canvas>
-<figcaption class="pad">
+<figcaption>
 <div class="legend"><span><i class="mark"></i>实况路径</span><span><i class="mark forecast"></i>预报路径</span></div>
 <div class="timeline" id="timeline" role="group" aria-label="查看路径时间点"></div>
 <p id="point-detail" aria-live="polite"></p>
 </figcaption>
 </figure>
 </section>
-<div class="side">
-<section class="panel pad" aria-labelledby="live-title">
-<div class="head"><h2 id="live-title">台风实况</h2></div>
-<label for="storm-select" id="storm-choice" hidden>选择台风
-<select id="storm-select"></select></label>
-<p id="live-state" class="sub" role="status">正在读取数据…</p>
-<dl id="metrics" class="metrics" hidden></dl>
-</section>
-<section class="panel pad" aria-labelledby="alert-title">
+<section aria-labelledby="alert-title">
+<p class="section-label" aria-hidden="true"><span>03</span> 预警</p>
 <h2 id="alert-title">地区预警</h2>
 <p class="sub">地区预警数据源待接入。请通过官方渠道查看当地预警。</p>
 <p><a href="https://www.12379.cn/">国家预警信息发布中心</a></p>
 </section>
-</div>
 </div>
 <footer>时间均为北京时间。地区预警与台风中心风力分别展示。</footer>
 </main>
@@ -86,11 +89,11 @@ let storms = [];
 
 function draw(points, last, selected) {
   const {width, height} = canvas;
-  ctx.fillStyle = "#0a2b3d";
+  ctx.fillStyle = "#eaf2f0";
   ctx.fillRect(0,0,width,height);
   if (!points.length) {
     ctx.font = "24px system-ui";
-    ctx.fillStyle = "#d3e4e8";
+    ctx.fillStyle = "#516369";
     ctx.textAlign = "center";
     ctx.fillText("暂无可显示的路径", width/2, height/2);
     ctx.textAlign = "left";
@@ -106,10 +109,10 @@ function draw(points, last, selected) {
   const gridLine = (x1,y1,x2,y2) => {
     ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
   };
-  ctx.strokeStyle = "#9fbec444";
+  ctx.strokeStyle = "#b2c6c4";
   ctx.lineWidth = 1;
   ctx.font = "16px system-ui";
-  ctx.fillStyle = "#bdd3db";
+  ctx.fillStyle = "#466265";
   const tick = span => [0.25,0.5,1,2,5,10,20,45,90].find(step=>span/step<=6) ?? 90;
   const lonStep = tick(right-left);
   const latStep = tick(top-bottom);
@@ -130,12 +133,12 @@ function draw(points, last, selected) {
     ctx.stroke();
     ctx.setLineDash([]);
   };
-  line(points.slice(0,last+1),"#77e4df",[]);
-  line(points.slice(last),"#ffd17a",[8,7]);
+  line(points.slice(0,last+1),"#166571",[]);
+  line(points.slice(last),"#84521f",[8,7]);
   points.forEach((p,i)=>{
     ctx.beginPath();
     ctx.arc(x(p.lon),y(p.lat),i===selected ? 8 : 4,0,Math.PI*2);
-    ctx.fillStyle=i<=last ? "#77e4df" : "#ffd17a";
+    ctx.fillStyle=i<=last ? "#166571" : "#84521f";
     ctx.fill();
     if (i===selected) {ctx.strokeStyle="#fff";ctx.stroke();}
   });
@@ -192,6 +195,7 @@ async function loadSnapshot() {
     byId("sync").textContent=(stale?"数据更新延迟 · 仅显示上次快照":"数据快照")+
       " · "+timeFormat.format(fetchedAt)+"（北京时间）";
     if (!storms.length) {
+      byId("empty-state").hidden=false;
       byId("live-state").textContent=stale?"上次快照没有活动台风，当前状态待确认。":"该次查询中，数据源未返回活动台风。";
       draw([],0,0);
       return;
