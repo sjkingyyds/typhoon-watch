@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>台风观测站</title>
+<style>
+:root{color-scheme:light;--ink:#102c3c;--muted:#486474;--line:#cddde3;--sea:#0c3245;--paper:#f0f6f7;--white:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+header{background:#09293b;color:white}.wrap{max-width:1200px;margin:auto;padding-inline:clamp(16px,4vw,48px)}
+.brand{min-height:64px;display:flex;align-items:center;gap:10px;font-weight:750;letter-spacing:.08em}.brand span{color:#7ee5e0;font-size:24px}
+.notice{background:#ffedbb;color:#493414;padding:10px 0;font-size:14px}.notice strong{margin-right:.7em}
+main{padding-block:26px 44px}h1,h2,h3,p,figure,dl,dd{margin:0}
+h1{font-size:clamp(30px,5vw,48px);letter-spacing:-.045em;line-height:1.2}h2{font-size:21px}
+.intro{margin-bottom:20px}.intro p,.sub,dt{color:var(--muted);font-size:14px}
+.grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:16px;align-items:start}.side{display:grid;gap:16px}
+.panel{border:1px solid var(--line);border-radius:12px;background:white;overflow:hidden}
+.pad{padding:18px}.head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.map{background:var(--sea);color:white}.map .sub{color:#a8cbd8}
+canvas{display:block;width:100%;aspect-ratio:640/465;background:#0a2b3d}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;margin-top:8px;color:#e0eef2}
+.mark{display:inline-block;width:23px;border-top:3px solid #77e4df;vertical-align:middle;margin-right:7px}.mark.forecast{border-top:3px dashed #ffd17a}
+.timeline{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+button,select{font:inherit;min-height:44px;border-radius:7px}
+button{border:1px solid #628495;background:transparent;color:white;padding:4px 9px;cursor:pointer;font-size:14px}
+button[aria-pressed=true]{background:#a7efea;color:#102c3c;border-color:#a7efea}
+:focus-visible{outline:3px solid #08789e;outline-offset:3px}.map :focus-visible{outline-color:#ffd17a}
+#point-detail{margin-top:10px;min-height:3em;color:#e0eef2;font-size:14px}
+.storm{font-size:32px;font-weight:770;margin-top:5px;line-height:1.2}.metrics{display:grid;grid-template-columns:1fr 1fr;margin-top:12px;border-top:1px solid var(--line)}
+.metrics div{padding:11px 5px 1px 0}.metrics dd{font-size:17px;font-weight:720}.metrics small{display:block;color:var(--muted);font-weight:400}
+label{display:block;font-size:14px;margin-top:10px}select{width:100%;background:#f6fafb;color:var(--ink);border:1px solid #879faa;padding:5px 9px;margin-top:4px}
+[hidden]{display:none!important}.alert{margin-top:12px;padding:12px;border-left:4px solid var(--signal);background:var(--tint);border-radius:4px;color:var(--tone)}
+.alert h3{font-size:17px}.alert p{font-size:14px;margin-top:5px}.levels{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.level{font-size:12px;padding:2px 7px;border-radius:4px;color:#102c3c}.blue{background:#d9edff}.yellow{background:#fff0ac}.orange{background:#ffddbc}.red{background:#ffdde0}
+footer{margin-top:18px;color:var(--muted);font-size:13px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.side{grid-row:1}main{padding-block:20px 32px}}
+</style>
+</head>
+<body>
+<header><div class="wrap brand"><span aria-hidden="true">◎</span> 台风观测站</div></header>
+<div class="notice"><div class="wrap">数据来源 <a href="https://typhoon.slt.zj.gov.cn/">浙江省台风路径实时发布系统</a>。地区预警请查看当地气象部门发布。</div></div>
+<main class="wrap">
+<div class="intro"><h1>台风实况与预警</h1><p id="sync" role="status">正在读取数据…</p></div>
+<div class="grid">
+<section class="panel map" aria-labelledby="map-title">
+<div class="pad head"><h2 id="map-title">台风路径示意图</h2><p class="sub">经纬度示意 · 无地理底图</p></div>
+<figure>
+<canvas id="map" width="640" height="465" role="img" aria-label="台风路径图。下方时间选择框可查看各路径点坐标。"></canvas>
+<figcaption class="pad">
+<div class="legend"><span><i class="mark"></i>实况路径</span><span><i class="mark forecast"></i>预报路径</span></div>
+<div class="timeline" id="timeline" role="group" aria-label="查看路径时间点"></div>
+<p id="point-detail" aria-live="polite"></p>
+</figcaption>
+</figure>
+</section>
+<div class="side">
+<section class="panel pad" aria-labelledby="live-title">
+<div class="head"><h2 id="live-title">台风实况</h2></div>
+<label for="storm-select" id="storm-choice" hidden>选择台风
+<select id="storm-select"></select></label>
+<p id="live-state" class="sub" role="status">正在读取数据…</p>
+<dl id="metrics" class="metrics" hidden></dl>
+</section>
+<section class="panel pad" aria-labelledby="alert-title">
+<h2 id="alert-title">地区预警</h2>
+<p class="sub">地区预警数据源待接入。请通过官方渠道查看当地预警。</p>
+<p><a href="https://www.12379.cn/">国家预警信息发布中心</a></p>
+</section>
+</div>
+</div>
+<footer>时间均为北京时间。地区预警与台风中心风力分别展示。</footer>
+</main>
+<script>
+
+const byId = id => document.getElementById(id);
+const select = byId("storm-select");
+const canvas = byId("map");
+const ctx = canvas.getContext("2d");
+const timeFormat = new Intl.DateTimeFormat("zh-CN", {
+  timeZone:"Asia/Shanghai", dateStyle:"medium", timeStyle:"short"
+});
+const value = (input, unit = "") => [null, undefined, "", "0", 0].includes(input)
+  ? "上游未提供" : input + unit;
+let storms = [];
+
+function draw(points, last, selected) {
+  const {width, height} = canvas;
+  ctx.fillStyle = "#0a2b3d";
+  ctx.fillRect(0,0,width,height);
+  if (!points.length) {
+    ctx.font = "24px system-ui";
+    ctx.fillStyle = "#d3e4e8";
+    ctx.textAlign = "center";
+    ctx.fillText("暂无可显示的路径", width/2, height/2);
+    ctx.textAlign = "left";
+    return;
+  }
+  const left = Math.min(...points.map(p=>p.lon)) - 0.5;
+  const right = Math.max(...points.map(p=>p.lon)) + 0.5;
+  const bottom = Math.min(...points.map(p=>p.lat)) - 0.5;
+  const top = Math.max(...points.map(p=>p.lat)) + 0.5;
+  const scale = Math.min((width-86)/(right-left),(height-74)/(top-bottom));
+  const x = lon => width/2+(lon-(left+right)/2)*scale;
+  const y = lat => height/2-(lat-(bottom+top)/2)*scale;
+  const gridLine = (x1,y1,x2,y2) => {
+    ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+  };
+  ctx.strokeStyle = "#9fbec444";
+  ctx.lineWidth = 1;
+  ctx.font = "16px system-ui";
+  ctx.fillStyle = "#bdd3db";
+  const tick = span => [0.25,0.5,1,2,5,10,20,45,90].find(step=>span/step<=6) ?? 90;
+  const lonStep = tick(right-left);
+  const latStep = tick(top-bottom);
+  for (let lon=Math.ceil(left/lonStep)*lonStep;lon<=right;lon+=lonStep) {
+    gridLine(x(lon),20,x(lon),height-28);
+    ctx.fillText(lon.toFixed(2)+"°",x(lon)+3,height-9);
+  }
+  for (let lat=Math.ceil(bottom/latStep)*latStep;lat<=top;lat+=latStep) {
+    gridLine(49,y(lat),width-15,y(lat));
+    ctx.fillText(lat.toFixed(2)+"°",4,y(lat)-4);
+  }
+  const line = (path,color,dash) => {
+    ctx.beginPath();
+    path.forEach((point,i)=>ctx[i ? "lineTo" : "moveTo"](x(point.lon),y(point.lat)));
+    ctx.strokeStyle=color;
+    ctx.lineWidth=3;
+    ctx.setLineDash(dash);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  };
+  line(points.slice(0,last+1),"#77e4df",[]);
+  line(points.slice(last),"#ffd17a",[8,7]);
+  points.forEach((p,i)=>{
+    ctx.beginPath();
+    ctx.arc(x(p.lon),y(p.lat),i===selected ? 8 : 4,0,Math.PI*2);
+    ctx.fillStyle=i<=last ? "#77e4df" : "#ffd17a";
+    ctx.fill();
+    if (i===selected) {ctx.strokeStyle="#fff";ctx.stroke();}
+  });
+}
+function renderStorm(storm) {
+  const points = [...storm.observations,...storm.forecast];
+  const latest = storm.observations.length-1;
+  const current = points[latest];
+  const coordinates = p => (p.lat<0?"南纬 ":"北纬 ")+Math.abs(p.lat).toFixed(2)+"°，"+
+    (p.lon<0?"西经 ":"东经 ")+Math.abs(p.lon).toFixed(2)+"°";
+  byId("live-state").textContent = storm.name+"（"+storm.id+"） · "+current.time+" 北京时间";
+  const metrics = byId("metrics");
+  metrics.replaceChildren();
+  metrics.hidden=false;
+  for (const [label,content] of [
+    ["台风中心位置",coordinates(current)],["移动方向",value(storm.direction)],
+    ["移动速度",value(storm.movement," km/h")],["中心附近最大风速",value(storm.speed," m/s")],
+    ["中心附近风力",value(storm.power," 级")]
+  ]) {
+    const row=document.createElement("div");
+    const term=document.createElement("dt");
+    const desc=document.createElement("dd");
+    term.textContent=label;
+    desc.textContent=content;
+    row.append(term,desc);
+    metrics.append(row);
+  }
+  const timeline=byId("timeline");
+  timeline.replaceChildren();
+  const pointSelect=document.createElement("select");
+  pointSelect.setAttribute("aria-label","查看路径时间点");
+  for (const [i,p] of points.entries()) {
+    const type=i<latest ? "历史实况" : i===latest ? "最新实况" : "中国预报";
+    pointSelect.add(new Option(type+" "+p.time+" 北京时间",i));
+  }
+  timeline.append(pointSelect);
+  const showPoint=()=>{
+    const i=Number(pointSelect.value);
+    byId("point-detail").textContent=pointSelect.selectedOptions[0].text+" · "+coordinates(points[i]);
+    draw(points,latest,i);
+  };
+  pointSelect.value=String(latest);
+  pointSelect.addEventListener("change",showPoint);
+  showPoint();
+}
+async function loadSnapshot() {
+  try {
+    const response=await fetch("./typhoons.json",{cache:"no-store"});
+    if (!response.ok) throw new Error("Snapshot unavailable");
+    const snapshot=await response.json();
+    const fetchedAt=new Date(snapshot.fetchedAt);
+    const stale=Date.now()-fetchedAt.getTime()>45*60*1000;
+    storms=snapshot.storms;
+    byId("sync").textContent=(stale?"数据更新延迟 · 仅显示上次快照":"数据快照")+
+      " · "+timeFormat.format(fetchedAt)+"（北京时间）";
+    if (!storms.length) {
+      byId("live-state").textContent=stale?"上次快照没有活动台风，当前状态待确认。":"该次查询中，数据源未返回活动台风。";
+      draw([],0,0);
+      return;
+    }
+    storms.forEach((storm,i)=>select.add(new Option(storm.name+"（"+storm.id+"）",i)));
+    byId("storm-choice").hidden=storms.length<2;
+    renderStorm(storms[0]);
+  } catch {
+    byId("sync").textContent="暂时无法读取台风数据。";
+    byId("live-state").textContent="请通过页面顶部链接查看浙江省官方发布。";
+    draw([],0,0);
+  }
+}
+select.addEventListener("change",()=>renderStorm(storms[Number(select.value)]));
+loadSnapshot();
+</script>
+</body>
+</html>
